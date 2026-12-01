@@ -183,30 +183,31 @@ function impConfigHtml(){
       <label class="field"><span>De</span><input type="date" id="imp-de" value="${esc(o.de)}"></label>
       <label class="field"><span>Até</span><input type="date" id="imp-ate" value="${esc(o.ate)}"></label>
     </div>
-    <p class="muted" style="margin:6px 0 0"><b>Horário padrão</b> (aplicado a todos os dias úteis; você edita dia a dia depois):</p>
+    <p class="muted" style="margin:6px 0 0"><b>Horário sugerido</b> (só um ponto de partida: no próximo passo você digita o horário de cada dia):</p>
     <div class="grid2">
       <label class="field"><span>Entrada</span><input type="time" id="imp-e" value="${o.padrao.entrada}"></label>
       <label class="field"><span>Saída p/ almoço</span><input type="time" id="imp-a" value="${o.padrao.almoco}"></label>
       <label class="field"><span>Retorno do almoço</span><input type="time" id="imp-r" value="${o.padrao.retorno}"></label>
       <label class="field"><span>Saída</span><input type="time" id="imp-s" value="${o.padrao.saida}"></label>
     </div>
-    <footer><span></span><button class="btn primary" type="submit">Preencher os dias ›</button></footer>
+    <footer><span></span><button class="btn primary" type="submit">Próximo: horário de cada dia ›</button></footer>
   </form>`;
 }
 function impDiasHtml(){
   const o = state.imp, incl = o.dias.filter(d=>d.incluir), prev = o.ordens.length ? impDistribuir(o.ordens, incl) : [];
   const porData = {}; prev.forEach(r=>porData[r.data]=(porData[r.data]||0)+1);
   return `<header><h2>Horários por dia</h2><button class="iconbtn" data-act="closeModal" aria-label="Fechar">✕</button></header>
-  <p class="muted" style="margin:0"><b>Passo 2 de 3.</b> Preencha entrada, saída p/ almoço, retorno e saída de <b>cada dia</b> (podem ser diferentes). Domingos, feriados e dias em que ${esc(o.prof||"o profissional")} já tem lançamentos começam desmarcados. No próximo passo você envia o arquivo do TracOS, e as ordens são divididas nesses horários.</p>
+  <p class="muted" style="margin:0"><b>Passo 2 de 3.</b> Digite os horários de <b>cada dia</b> (entrada, saída p/ almoço, retorno e saída): podem ser diferentes de um dia para o outro. Deixe o almoço vazio no dia sem almoço. Domingos, feriados e dias em que ${esc(o.prof||"o profissional")} já tem lançamentos começam desmarcados. No próximo passo você envia o arquivo do TracOS, e as ordens são divididas nesses horários.</p>
+  <div class="row" style="margin:8px 0 0"><button type="button" class="btn sm" data-act="impRepetir">Copiar o 1º dia marcado para todos os outros</button></div>
   <div class="implista">
     ${o.dias.map((d,i)=>{ const dom = parseYmd(d.data).getDay()===0, fer = holidayName(d.data); const n = porData[d.data]||0;
       return `<div class="impdia ${d.incluir?"":"off"}" data-i="${i}">
         <label class="check impchk"><input type="checkbox" data-imp="dia" data-i="${i}" ${d.incluir?"checked":""}> <b>${wdl(d.data)}</b> <span class="mono">${fdate(d.data)}</span>${fer?` <span class="pill warn">${esc(fer)}</span>`:dom?` <span class="pill">domingo</span>`:""}${d.ja?` <span class="pill warn">já tem ${d.ja} lançamento(s)</span>`:""}</label>
         <div class="imph">
-          <input type="time" data-imp="entrada" data-i="${i}" value="${d.entrada}" title="Entrada">
-          <input type="time" data-imp="almoco" data-i="${i}" value="${d.almoco}" title="Saída p/ almoço">
-          <input type="time" data-imp="retorno" data-i="${i}" value="${d.retorno}" title="Retorno">
-          <input type="time" data-imp="saida" data-i="${i}" value="${d.saida}" title="Saída">
+          <label class="impc"><small>Entrada</small><input type="time" data-imp="entrada" data-i="${i}" value="${d.entrada}"></label>
+          <label class="impc"><small>Saída p/ almoço</small><input type="time" data-imp="almoco" data-i="${i}" value="${d.almoco}"></label>
+          <label class="impc"><small>Retorno</small><input type="time" data-imp="retorno" data-i="${i}" value="${d.retorno}"></label>
+          <label class="impc"><small>Saída</small><input type="time" data-imp="saida" data-i="${i}" value="${d.saida}"></label>
           <span class="mono muted impn">${n?`${n} OS`:"—"}</span>
         </div>
       </div>`; }).join("")}
@@ -238,6 +239,7 @@ window.addEventListener("DOMContentLoaded", ()=>Object.assign(A, {
     openModal(impConfigHtml());
   },
   impVoltar(){ openModal(impConfigHtml()); },
+  impRepetir(){ const o = state.imp, ini = o.dias.find(d=>d.incluir); if(!ini) return; o.dias.forEach(d=>{ if(d.incluir){ d.entrada = ini.entrada; d.almoco = ini.almoco; d.retorno = ini.retorno; d.saida = ini.saida; } }); openModal(impDiasHtml()); toast("Horário copiado para os dias marcados."); },
   impDias(){ openModal(impDiasHtml()); },
   impArquivo(){ // passo 3: envia o arquivo do TracOS, que divide as ordens nos horários
     if(state.worker) return;

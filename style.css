@@ -572,3 +572,7 @@ html{scroll-padding-top:80px;scroll-padding-bottom:110px}
 .resumo .rs span{font-family:var(--f-display);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .resumo .rs b{font-family:var(--f-display);font-size:1.25rem}
 .resumo .rs small{color:var(--muted);font-size:.78rem}
+
+.impc{display:grid;gap:2px;flex:1 1 84px;min-width:84px}
+.impc small{font-size:.7rem;color:var(--muted)}
+.imph{align-items:flex-end}
